@@ -4,10 +4,13 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+import adm_theme
+
 from features import build_features_and_labels
 from train import FEATURE_COLS
 
 st.set_page_config(page_title="Churn & LTV Dashboard", layout="wide")
+adm_theme.apply()
 st.title("Real-Time E-Commerce Customer Churn & LTV Dashboard")
 
 
@@ -37,11 +40,13 @@ col3.metric("Avg predicted LTV", f"${feats.predicted_ltv.mean():,.2f}")
 
 st.subheader("Churn risk vs. predicted LTV")
 st.plotly_chart(
-    px.scatter(
+    adm_theme.plotly_layout(px.scatter(
         feats, x="churn_risk", y="predicted_ltv", color="frequency",
         hover_data=["customer_id", "recency_days", "monetary"],
         labels={"churn_risk": "Churn risk", "predicted_ltv": "Predicted LTV ($)"},
-    ),
+        # One hue, light to dark: a light chart-1 blue, chart-1, then kit navy.
+        color_continuous_scale=["#9DB4E8", adm_theme.C["chart"][0], adm_theme.C["blue"]],
+    )),
     use_container_width=True,
 )
 
@@ -51,4 +56,5 @@ st.dataframe(at_risk[["customer_id", "churn_risk", "predicted_ltv", "recency_day
 
 st.subheader("Feature importance (churn model)")
 importance = pd.Series(churn_model.feature_importances_, index=FEATURE_COLS).sort_values()
-st.plotly_chart(px.bar(importance, orientation="h", labels={"value": "Importance", "index": "Feature"}))
+st.plotly_chart(adm_theme.plotly_layout(px.bar(importance, orientation="h", labels={"value": "Importance", "index": "Feature"},
+                                               color_discrete_sequence=adm_theme.C["chart"])))
